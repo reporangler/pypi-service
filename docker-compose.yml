@@ -1,0 +1,35 @@
+networks:
+  pypi_service:
+  repo_rangler_proxy:
+    name: repo_rangler_proxy
+    external: true
+
+services:
+  pypi_service_nginx:
+    container_name: reporangler_pypi_service_nginx
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
+    networks:
+      - repo_rangler_proxy
+      - pypi_service
+    volumes:
+      - ./public:/www/public:ro
+    environment:
+      - VIRTUAL_HOST=pypi.reporangler.localhost
+    depends_on:
+      - pypi_service_phpfpm
+
+  pypi_service_phpfpm:
+    container_name: reporangler_pypi_service_phpfpm
+    build:
+      context: .
+      dockerfile: docker/phpfpm/Dockerfile
+    networks:
+      - pypi_service
+      - repo_rangler_proxy
+    volumes:
+      - .:/www
+      - ../lib-reporangler:/lib-reporangler:ro
+    env_file:
+      - .env

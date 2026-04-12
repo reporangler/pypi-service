@@ -1,0 +1,7 @@
+.idea
+.vscode
+vendor
+.env
+storage/
+bootstrap/cache/
+composer.lock
